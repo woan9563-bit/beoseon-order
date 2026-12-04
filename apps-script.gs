@@ -284,7 +284,7 @@ function buildDashboard_(sh) {
   styleHeader_(sh.getRange(delivStart, 1, 1, 2));
   sh.getRange(delivStart + 1, 1, 4, 2).setValues([
     ['용인대학교 (직접픽업)', '=COUNTIFS(' + order + '!$G:$G,"직접픽업",' + order + '!$H:$H,"용인대*")'],
-    ['시합장 (직접픽업)', '=COUNTIFS(' + order + '!$G:$G,"직접픽업",' + order + '!$H:$H,"시합장*")'],
+    ['대회장 (직접픽업)', '=COUNTIFS(' + order + '!$G:$G,"직접픽업",' + order + '!$H:$H,"대회장*")+COUNTIFS(' + order + '!$G:$G,"직접픽업",' + order + '!$H:$H,"시합장*")'],
     ['택배 배송', '=COUNTIF(' + order + '!$G:$G,"*택배*")'],
     ['합계', '=SUM(B' + (delivStart + 1) + ':B' + (delivStart + 3) + ')']
   ]);

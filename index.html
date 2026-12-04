@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<title>수제 버선</title>
+<title>택견 버선</title>
 <style>
   :root{
     color-scheme:light;
@@ -236,13 +236,13 @@
 
 <nav class="nav">
   <div class="nav-in">
-    <span class="brand"><i aria-hidden="true"></i>수제 버선</span>
+    <span class="brand"><i aria-hidden="true"></i>택견 버선</span>
     <a class="nav-cta" href="#order">주문하기</a>
   </div>
 </nav>
 
 <header class="hero">
-  <h1>수제 버선</h1>
+  <h1>택견 버선</h1>
   <p class="hero-sub">성의주 · 개당 15,000원 · 제작 약 4일</p>
 
   <div class="hero-art" aria-hidden="true">
@@ -347,7 +347,7 @@
               </svg>
               직접 픽업
             </span>
-            <span class="s">용인대학교 · 시합장</span>
+            <span class="s">용인대학교 · 대회장</span>
             <span class="p">배송비 0원</span>
           </button>
           <button type="button" class="deliv" id="btnShip" onclick="setDelivery('ship')" aria-pressed="false">
@@ -367,14 +367,14 @@
           <p class="cap">픽업 장소</p>
           <div class="chip-row" id="pickupPlaceRow" style="margin-bottom:14px;">
             <button type="button" class="chip sm selected" id="placeYongin" onclick="setPickupPlace('용인대학교')" aria-pressed="true">용인대학교</button>
-            <button type="button" class="chip sm" id="placeVenue" onclick="setPickupPlace('시합장')" aria-pressed="false">시합장</button>
+            <button type="button" class="chip sm" id="placeVenue" onclick="setPickupPlace('대회장')" aria-pressed="false">대회장</button>
           </div>
           <div class="field" id="pickupTimeBlock" style="margin-bottom:0;">
             <label for="pickupTime">희망 픽업 시간</label>
             <input type="text" id="pickupTime" placeholder="예: 12/10(수) 오후 2시">
           </div>
           <div id="venueNote" class="hidden">
-            <p class="hint">시합장 현장 수령 · 상세 시간은 추후 안내드립니다.</p>
+            <p class="hint">대회장 현장 수령 · 상세 시간은 추후 안내드립니다.</p>
           </div>
         </div>
 
@@ -420,7 +420,7 @@
       <div class="summary">
         <h2>주문 요약</h2>
         <div class="s-row">
-          <span>수제 버선 <span id="sumSize">250mm</span> × <span id="sumQty">1</span></span>
+          <span>택견 버선 <span id="sumSize">250mm</span> × <span id="sumQty">1</span></span>
           <span id="sumItemPrice">15,000원</span>
         </div>
         <div class="s-row">
@@ -507,11 +507,11 @@
   function setPickupPlace(place) {
     state.pickupPlace = place;
     document.getElementById('placeYongin').classList.toggle('selected', place === '용인대학교');
-    document.getElementById('placeVenue').classList.toggle('selected', place === '시합장');
+    document.getElementById('placeVenue').classList.toggle('selected', place === '대회장');
     document.getElementById('placeYongin').setAttribute('aria-pressed', place === '용인대학교' ? 'true' : 'false');
-    document.getElementById('placeVenue').setAttribute('aria-pressed', place === '시합장' ? 'true' : 'false');
+    document.getElementById('placeVenue').setAttribute('aria-pressed', place === '대회장' ? 'true' : 'false');
     document.getElementById('pickupTimeBlock').classList.toggle('hidden', place !== '용인대학교');
-    document.getElementById('venueNote').classList.toggle('hidden', place !== '시합장');
+    document.getElementById('venueNote').classList.toggle('hidden', place !== '대회장');
   }
 
   function setDelivery(mode) {
