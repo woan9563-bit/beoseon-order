@@ -24,8 +24,8 @@
   html{scroll-behavior:smooth;scroll-padding-top:64px;-webkit-text-size-adjust:100%}
   body{
     margin:0;background:var(--bg);color:var(--text);
-    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Helvetica Neue",sans-serif;
-    line-height:1.5;-webkit-font-smoothing:antialiased;
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Helvetica Neue",Arial,sans-serif;
+    line-height:1.5;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word;
     padding-bottom:env(safe-area-inset-bottom);
   }
   .wrap{width:100%;max-width:1024px;margin:0 auto;padding:0 22px}
@@ -34,7 +34,7 @@
   .nav{
     position:sticky;top:0;z-index:60;
     padding-top:env(safe-area-inset-top);
-    background:rgba(255,255,255,.82);
+    background:rgba(255,255,255,.94);
     -webkit-backdrop-filter:saturate(180%) blur(20px);
     backdrop-filter:saturate(180%) blur(20px);
     border-bottom:1px solid rgba(0,0,0,.07);
@@ -225,6 +225,7 @@
     .chip-grid{grid-template-columns:repeat(7,1fr)}
   }
   @media (min-width:900px){
+    .hero-art{width:min(520px,58%)}
     .grid{grid-template-columns:minmax(0,1.35fr) minmax(320px,.85fr);gap:48px;align-items:start;padding-top:10px}
     .summary-col{position:sticky;top:72px}
     .step:first-child{padding-top:20px}
@@ -247,10 +248,10 @@
   <div class="hero-art" aria-hidden="true">
     <svg viewBox="0 0 360 270">
       <defs>
-        <linearGradient id="cloth" x1="0" y1="0" x2=".55" y2="1">
+        <linearGradient id="cloth" x1="0" y1="0" x2=".6" y2="1">
           <stop offset="0" stop-color="#FFFFFF"/>
-          <stop offset="52%" stop-color="#FBF8F1"/>
-          <stop offset="100%" stop-color="#EDE6D9"/>
+          <stop offset="48%" stop-color="#FCF9F3"/>
+          <stop offset="100%" stop-color="#EDE6D8"/>
         </linearGradient>
         <linearGradient id="naj" x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stop-color="#7FCFC4"/>
@@ -259,28 +260,36 @@
           <stop offset="1" stop-color="#EFE9DC"/>
         </linearGradient>
         <radialGradient id="sh" cx="50%" cy="50%" r="50%">
-          <stop offset="0" stop-color="#1d1d1f" stop-opacity=".10"/>
+          <stop offset="0" stop-color="#1d1d1f" stop-opacity=".11"/>
           <stop offset="100%" stop-color="#1d1d1f" stop-opacity="0"/>
         </radialGradient>
+        <radialGradient id="sheen" cx="50%" cy="46%" r="58%">
+          <stop offset="0" stop-color="#FFFFFF" stop-opacity=".95"/>
+          <stop offset="60%" stop-color="#FFFFFF" stop-opacity=".5"/>
+          <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+        </radialGradient>
         <clipPath id="sockClip">
-          <path d="M198 32 L268 32 L268 156 C268 208 254 234 222 240 C196 245 164 241 136 232 L96 218 C70 209 56 195 58 177 C60 161 72 154 86 160 C108 169 130 177 152 171 C172 165 186 155 198 148 Z"/>
+          <path d="M200 46 L256 46 L256 148 C256 190 248 216 224 225 C204 232 180 229 158 221 L112 203 C92 195 71 182 72 164 C73 147 89 143 102 152 C122 164 144 174 166 168 C184 162 194 152 200 146 Z"/>
         </clipPath>
       </defs>
 
-      <ellipse cx="178" cy="252" rx="120" ry="10" fill="url(#sh)"/>
+      <ellipse cx="168" cy="240" rx="106" ry="8" fill="url(#sh)"/>
 
-      <path d="M198 32 L268 32 L268 156 C268 208 254 234 222 240 C196 245 164 241 136 232 L96 218 C70 209 56 195 58 177 C60 161 72 154 86 160 C108 169 130 177 152 171 C172 165 186 155 198 148 Z"
-            fill="url(#cloth)" stroke="#E3DCCD" stroke-width="1.2" stroke-linejoin="round"/>
+      <path d="M200 46 L256 46 L256 148 C256 190 248 216 224 225 C204 232 180 229 158 221 L112 203 C92 195 71 182 72 164 C73 147 89 143 102 152 C122 164 144 174 166 168 C184 162 194 152 200 146 Z"
+            fill="url(#cloth)" stroke="#E4DCCB" stroke-width="1.2" stroke-linejoin="round"/>
 
       <g clip-path="url(#sockClip)">
-        <ellipse cx="224" cy="96" rx="24" ry="42" fill="#FFFFFF" opacity=".65"/>
-        <path d="M150 168 C172 176 196 186 214 200 C226 209 232 220 232 232 L232 244 L196 240 C176 234 156 224 142 214 Z"
-              fill="#000000" opacity=".035"/>
+        <ellipse cx="212" cy="102" rx="34" ry="52" fill="url(#sheen)"/>
       </g>
 
-      <ellipse cx="233" cy="32" rx="35" ry="8" fill="#FFFDF8" stroke="url(#naj)" stroke-width="1.4" stroke-opacity=".85"/>
+      <g fill="none" stroke="#DFD6C4" stroke-linecap="round">
+        <path d="M200 68 C216 74 240 74 255 68" stroke-width=".9" stroke-opacity=".7"/>
+        <path d="M96 156 C126 169 160 171 196 150" stroke-width=".9" stroke-opacity=".55" stroke-dasharray="1.6 3.6"/>
+      </g>
 
-      <path d="M118 259 C160 265 214 265 252 259" fill="none" stroke="url(#naj)" stroke-width="1.1" stroke-opacity=".55" stroke-linecap="round"/>
+      <ellipse cx="228" cy="46" rx="29" ry="6.5" fill="#FFFDF8" stroke="url(#naj)" stroke-width="1.3" stroke-opacity=".9"/>
+
+      <path d="M112 252 C154 258 202 258 242 252" fill="none" stroke="url(#naj)" stroke-width="1.1" stroke-opacity=".5" stroke-linecap="round"/>
     </svg>
   </div>
 </header>
