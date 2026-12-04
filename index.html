@@ -172,8 +172,19 @@
       </button>
     </div>
 
-    <div id="pickupNote" class="info-box">
-      📍 직접 픽업 선택 시 주소 입력 없이 주문 가능합니다. 제작 완료(약 4일) 후 수령 장소·시간이 안내됩니다.
+    <div id="pickupNote" class="info-box" style="margin-top:12px;">
+      <div class="section-label" style="margin-top:0;">직접 픽업 장소 <span class="req">필수</span></div>
+      <div class="chip-row" id="pickupPlaceRow" style="margin-bottom:10px;">
+        <button type="button" class="chip selected" id="placeYongin" onclick="setPickupPlace('용인대학교')">용인대학교</button>
+        <button type="button" class="chip" id="placeVenue" onclick="setPickupPlace('시합장')">시합장</button>
+      </div>
+      <div class="field" id="pickupTimeBlock" style="margin-bottom:0;">
+        <label>희망 픽업 시간 (용인대학교 선택 시) <span class="req">*</span></label>
+        <input type="text" id="pickupTime" placeholder="예: 12/10(수) 오후 2시">
+      </div>
+      <div id="venueNote" class="hidden" style="font-size:12px; color:var(--text-sub);">
+        📍 시합장 현장 수령 (상세 시간은 추후 안내)
+      </div>
     </div>
 
     <div id="addressBlock" class="hidden" style="margin-top:12px;">
@@ -201,8 +212,8 @@
       <input type="text" id="depositor" placeholder="동일하면 비워두세요">
     </div>
     <div class="field">
-      <label>요청 메모 (선택)</label>
-      <textarea id="memo" rows="2" placeholder="발볼·발등 관련 요청사항이 있으면 적어주세요"></textarea>
+      <label>기타 옵션 / 요청사항 (직접 입력 · 선택)</label>
+      <textarea id="memo" rows="2" placeholder="기타 옵션이나 요청사항이 있으면 직접 적어주세요"></textarea>
     </div>
   </div>
 
@@ -248,7 +259,7 @@
   };
   // =====================================
 
-  let state = { size: '250', qty: 1, delivery: 'pickup' };
+  let state = { size: '250', qty: 1, delivery: 'pickup', pickupPlace: '용인대학교' };
 
   function showToast(msg) {
     const t = document.getElementById('toast');
@@ -275,6 +286,14 @@
     state.qty = Math.max(1, Math.min(20, state.qty + d));
     document.getElementById('qtyVal').textContent = state.qty;
     updateSummary();
+  }
+
+  function setPickupPlace(place) {
+    state.pickupPlace = place;
+    document.getElementById('placeYongin').classList.toggle('selected', place === '용인대학교');
+    document.getElementById('placeVenue').classList.toggle('selected', place === '시합장');
+    document.getElementById('pickupTimeBlock').classList.toggle('hidden', place !== '용인대학교');
+    document.getElementById('venueNote').classList.toggle('hidden', place !== '시합장');
   }
 
   function setDelivery(mode) {
@@ -311,11 +330,15 @@
     const phone = document.getElementById('buyerPhone').value.trim();
     const addr1 = document.getElementById('addr1').value.trim();
     const addr2 = document.getElementById('addr2').value.trim();
+    const pickupTime = document.getElementById('pickupTime').value.trim();
     const depositor = document.getElementById('depositor').value.trim();
     const memo = document.getElementById('memo').value.trim();
 
     if (!name) return showToast('이름을 입력해 주세요');
     if (!phone) return showToast('연락처를 입력해 주세요');
+    if (state.delivery === 'pickup' && state.pickupPlace === '용인대학교' && !pickupTime) {
+      return showToast('용인대학교 희망 픽업 시간을 입력해 주세요');
+    }
     if (state.delivery === 'ship' && !addr1) return showToast('배송 주소를 입력해 주세요');
 
     const itemTotal = CONFIG.unitPrice * state.qty;
@@ -329,7 +352,9 @@
       size: state.size + 'mm',
       qty: state.qty,
       delivery: state.delivery === 'ship' ? '택배배송' : '직접픽업',
-      address: state.delivery === 'ship' ? (addr1 + (addr2 ? ' ' + addr2 : '')) : '직접 픽업',
+      pickupPlace: state.delivery === 'pickup' ? state.pickupPlace : '',
+      pickupTime: (state.delivery === 'pickup' && state.pickupPlace === '용인대학교') ? pickupTime : '',
+      address: state.delivery === 'ship' ? (addr1 + (addr2 ? ' ' + addr2 : '')) : (state.pickupPlace + (state.pickupPlace === '용인대학교' && pickupTime ? ' (' + pickupTime + ')' : '')),
       total,
       memo
     };
