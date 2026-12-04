@@ -677,12 +677,14 @@
       sumTitle.textContent = '단체 버선';
       const sm = groupSummaryText();
       sumSize.textContent = sm || '사이즈 미선택';
+      sumMul.textContent = '·';
       sumMul.classList.toggle('hidden', qty < 1);
       sumQty.classList.toggle('hidden', qty < 1);
-      sumQty.textContent = qty;
+      sumQty.textContent = qty + '켤레';
     } else {
       sumTitle.textContent = '택견 버선';
       sumSize.textContent = state.size + 'mm';
+      sumMul.textContent = '×';
       sumMul.classList.remove('hidden');
       sumQty.classList.remove('hidden');
       sumQty.textContent = state.qty;
