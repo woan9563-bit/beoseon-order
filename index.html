@@ -1,250 +1,454 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-wide>
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>버선 주문</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>수제 버선</title>
 <style>
-  :root {
-    --bg: #f7f5f0;
-    --surface: #ffffff;
-    --surface-sub: #f0ede6;
-    --text: #1c1a17;
-    --text-sub: #6b655c;
-    --border: #e3ded4;
-    --accent: #2c4a3e;
-    --accent-soft: #e6efe9;
-    --accent-text: #ffffff;
-    --ok: #15803d;
-    --ok-bg: #dcfce7;
-    --radius: 14px;
-    --shadow: 0 2px 12px rgba(28, 26, 23, 0.06);
+  :root{
+    color-scheme:light;
+    --bg:#ffffff;
+    --text:#1d1d1f;
+    --sub:#6e6e73;
+    --sub2:#86868b;
+    --line:#d2d2d7;
+    --line-soft:#e8e8ed;
+    --fill:#f5f5f7;
+    --blue:#0071e3;
+    --blue-ring:rgba(0,113,227,.16);
+    --najeon:linear-gradient(90deg,#7FCFC4 0%,#B7A6DC 34%,#D9C79C 66%,#EFE9DC 100%);
+    --ease:cubic-bezier(.22,.61,.36,1);
   }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
-    line-height: 1.5;
-    padding: 20px 16px 48px;
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth;scroll-padding-top:64px;-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Helvetica Neue",sans-serif;
+    line-height:1.5;-webkit-font-smoothing:antialiased;
+    padding-bottom:env(safe-area-inset-bottom);
   }
-  .wrap { max-width: 520px; margin: 0 auto; }
-  header { margin-bottom: 18px; }
-  header h1 { font-size: 22px; margin: 0; letter-spacing: -0.02em; }
-  header p { margin: 4px 0 0; font-size: 13px; color: var(--text-sub); }
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 18px;
-    box-shadow: var(--shadow);
-    margin-bottom: 14px;
+  .wrap{width:100%;max-width:1024px;margin:0 auto;padding:0 22px}
+
+  /* nav */
+  .nav{
+    position:sticky;top:0;z-index:60;
+    padding-top:env(safe-area-inset-top);
+    background:rgba(255,255,255,.82);
+    -webkit-backdrop-filter:saturate(180%) blur(20px);
+    backdrop-filter:saturate(180%) blur(20px);
+    border-bottom:1px solid rgba(0,0,0,.07);
   }
-  .section-label {
-    font-size: 13px;
-    font-weight: 700;
-    margin: 16px 0 8px;
-    display: flex;
-    justify-content: space-between;
+  .nav-in{
+    max-width:1024px;margin:0 auto;height:48px;padding:0 22px;
+    display:flex;align-items:center;justify-content:space-between;gap:14px;
   }
-  .section-label:first-child { margin-top: 0; }
-  .req { color: #dc2626; font-size: 12px; }
-  .chip-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-  .chip-row { display: flex; gap: 8px; flex-wrap: wrap; }
-  .chip {
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--text);
-    border-radius: 10px;
-    padding: 10px 8px;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    text-align: center;
-    font-family: inherit;
+  .brand{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;letter-spacing:-.01em}
+  .brand i{width:7px;height:7px;border-radius:50%;background:var(--najeon);display:inline-block}
+  .nav-cta{
+    text-decoration:none;background:var(--blue);color:#fff;
+    font-size:12.5px;font-weight:500;letter-spacing:-.01em;
+    padding:6px 14px;border-radius:980px;
   }
-  .chip.selected {
-    border-color: var(--accent);
-    background: var(--accent-soft);
-    color: var(--accent);
+  .nav-cta:active{background:#0062c4}
+
+  /* hero */
+  .hero{
+    position:relative;overflow:hidden;text-align:center;
+    padding:clamp(46px,7vw,74px) 22px 0;
   }
-  .delivery-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .deliv-card {
-    border: 1.5px solid var(--border);
-    background: var(--surface);
-    border-radius: 12px;
-    padding: 12px;
-    text-align: left;
-    cursor: pointer;
-    font-family: inherit;
-    color: var(--text);
+  .hero::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(58% 52% at 50% 46%,rgba(183,166,220,.075) 0%,rgba(127,207,196,.045) 45%,rgba(255,255,255,0) 72%);
   }
-  .deliv-card.selected { border-color: var(--accent); background: var(--accent-soft); }
-  .deliv-card .title { font-size: 14px; font-weight: 700; display: block; }
-  .deliv-card .sub { font-size: 12px; color: var(--text-sub); margin-top: 2px; display: block; }
-  .qty-box {
-    display: inline-flex;
-    align-items: center;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    overflow: hidden;
+  .hero h1{
+    position:relative;margin:0;
+    font-size:clamp(40px,8.4vw,64px);font-weight:700;
+    line-height:1.06;letter-spacing:-.025em;color:var(--text);
   }
-  .qty-box button {
-    width: 36px; height: 36px; border: 0; background: var(--surface-sub);
-    color: var(--text); font-size: 17px; cursor: pointer;
+  .hero-sub{
+    position:relative;margin:14px 0 0;
+    font-size:clamp(15px,2.1vw,17px);letter-spacing:-.01em;color:var(--sub);
   }
-  .qty-box span { min-width: 38px; text-align: center; font-weight: 700; font-size: 14px; }
-  .field { margin-bottom: 10px; }
-  .field label { display: block; font-size: 12px; color: var(--text-sub); margin-bottom: 4px; font-weight: 600; }
-  .field input, .field textarea {
-    width: 100%; padding: 11px 12px; border-radius: 10px;
-    border: 1px solid var(--border); background: var(--bg);
-    color: var(--text); font-size: 14px; font-family: inherit;
+  .hero-art{
+    position:relative;margin:clamp(24px,4vw,38px) auto 0;
+    width:min(420px,86%);aspect-ratio:360/270;
   }
-  .info-box {
-    background: var(--surface-sub); border-radius: 10px;
-    padding: 11px 12px; font-size: 13px; color: var(--text-sub); margin-top: 10px;
+  .hero-art svg{width:100%;height:100%;display:block}
+  .rule{height:1px;background:var(--najeon);opacity:.5}
+
+  /* order */
+  .order{padding-top:clamp(34px,5vw,52px)}
+  .order-head{
+    display:flex;align-items:flex-end;justify-content:space-between;gap:16px;
+    flex-wrap:wrap;padding-bottom:8px;
   }
-  .summary-row { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 8px; color: var(--text-sub); }
-  .summary-total {
-    display: flex; justify-content: space-between; font-size: 18px; font-weight: 800;
-    padding-top: 10px; margin-top: 10px; border-top: 1px solid var(--border);
+  .order-head h2{margin:0;font-size:clamp(22px,3.6vw,28px);font-weight:600;letter-spacing:-.02em}
+  .head-total{text-align:right}
+  .head-total span{display:block;font-size:12px;color:var(--sub2)}
+  .head-total b{font-size:17px;font-weight:600;letter-spacing:-.02em}
+
+  .grid{display:grid;grid-template-columns:1fr;gap:6px;padding-top:6px}
+  .step{padding:26px 0;border-top:1px solid var(--line-soft)}
+  .step:first-child{border-top:0}
+  .step-head{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+  .step-k{
+    flex:none;width:22px;height:22px;border-radius:50%;background:var(--fill);
+    display:grid;place-items:center;font-size:11.5px;font-weight:600;color:var(--sub);
   }
-  .bank-box {
-    margin-top: 14px; padding: 12px; border-radius: 12px; background: var(--surface-sub);
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  .step-head h3{margin:0;font-size:17px;font-weight:600;letter-spacing:-.015em}
+  .req{margin-left:auto;font-size:12px;color:var(--sub2);letter-spacing:-.01em}
+
+  /* options */
+  .chip-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .chip-row{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{
+    min-height:52px;padding:0 6px;display:flex;align-items:center;justify-content:center;
+    border:1px solid var(--line);border-radius:12px;background:#fff;
+    color:var(--text);font-family:inherit;font-size:15px;font-weight:500;letter-spacing:-.01em;
+    cursor:pointer;
+    transition:border-color .18s var(--ease),box-shadow .18s var(--ease);
   }
-  .bank-info { font-size: 13px; }
-  .bank-info strong { display: block; font-size: 14px; margin-top: 2px; }
-  .btn-copy {
-    border: 1px solid var(--border); background: var(--surface); color: var(--text);
-    padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  .chip:hover{border-color:#9d9da2}
+  .chip.selected{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+  .chip.sm{min-height:44px;padding:0 18px;font-size:14px;border-radius:980px}
+
+  .qty-line{display:flex;align-items:center;justify-content:space-between;gap:14px}
+  .qty-unit{font-size:15px;color:var(--sub);letter-spacing:-.01em}
+  .stepper{
+    display:inline-flex;align-items:center;
+    border:1px solid var(--line);border-radius:980px;background:#fff;padding:2px;
   }
-  .btn-primary {
-    width: 100%; margin-top: 14px; padding: 14px; border: 0; border-radius: 12px;
-    background: var(--accent); color: var(--accent-text); font-size: 15px; font-weight: 700;
-    cursor: pointer; font-family: inherit;
+  .stepper button{
+    width:36px;height:36px;border:0;border-radius:50%;background:transparent;
+    color:var(--text);font-size:19px;line-height:1;cursor:pointer;font-family:inherit;
   }
-  .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
-  .hidden { display: none !important; }
-  .done-box {
-    border: 1.5px solid var(--ok); background: var(--ok-bg); color: var(--text);
-    border-radius: 12px; padding: 14px; margin-top: 12px; font-size: 13px;
+  .stepper button:active{background:var(--fill)}
+  .stepper span{min-width:38px;text-align:center;font-size:15px;font-weight:600;letter-spacing:-.02em}
+  .qty-sub{margin:12px 0 0;text-align:right;font-size:13px;color:var(--sub2);letter-spacing:-.01em}
+  .qty-sub b{color:var(--text);font-weight:500}
+
+  .deliv-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .deliv{
+    text-align:left;border:1px solid var(--line);border-radius:12px;background:#fff;
+    padding:16px 14px;color:var(--text);font-family:inherit;cursor:pointer;
+    transition:border-color .18s var(--ease),box-shadow .18s var(--ease);
   }
-  .toast {
-    position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%);
-    background: var(--text); color: #fff; padding: 10px 16px; border-radius: 999px;
-    font-size: 13px; font-weight: 600; z-index: 50;
+  .deliv:hover{border-color:#9d9da2}
+  .deliv .t{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:600;letter-spacing:-.01em}
+  .deliv .t svg{flex:none;color:var(--sub)}
+  .deliv .s{display:block;margin-top:5px;font-size:13px;color:var(--sub)}
+  .deliv .p{display:block;margin-top:9px;font-size:13px;font-weight:500;color:var(--text)}
+  .deliv.selected{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+  .deliv.selected .t svg{color:var(--blue)}
+
+  .subpanel{margin-top:12px;padding:16px;background:var(--fill);border-radius:12px}
+  .subpanel .cap{margin:0 0 12px;font-size:13px;font-weight:600;color:var(--sub);letter-spacing:-.01em}
+  .hint{margin:10px 0 0;font-size:13px;color:var(--sub2)}
+
+  /* fields */
+  .field{margin-bottom:14px}
+  .field:last-child{margin-bottom:0}
+  .field label{display:flex;align-items:baseline;gap:6px;font-size:13px;font-weight:500;color:var(--sub);margin-bottom:8px}
+  .field label .r{font-size:11px;color:var(--sub2)}
+  .field input,.field textarea{
+    width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;
+    background:#fff;color:var(--text);font-family:inherit;font-size:16px;line-height:1.4;
+    transition:border-color .16s var(--ease),box-shadow .16s var(--ease);
+  }
+  .field input::placeholder,.field textarea::placeholder{color:#a1a1a6}
+  .field input:focus,.field textarea:focus{
+    outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-ring);
+  }
+  .field textarea{resize:vertical;min-height:74px}
+  :focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:10px}
+  .field input:focus-visible,.field textarea:focus-visible{outline:none}
+
+  /* summary */
+  .summary{background:var(--fill);border-radius:18px;padding:24px 22px}
+  .summary h2{margin:0 0 16px;font-size:15px;font-weight:600;letter-spacing:-.01em}
+  .s-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:14px;color:var(--sub);margin-bottom:10px;letter-spacing:-.01em}
+  .s-row span:last-child{color:var(--text);font-weight:500;white-space:nowrap}
+  .s-total{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+  .s-total .l{font-size:14px;font-weight:600}
+  .s-total .v{font-size:24px;font-weight:700;letter-spacing:-.03em;line-height:1.1}
+  .s-total .v em{font-style:normal;font-size:.62em;font-weight:500;color:var(--sub);margin-left:2px}
+
+  .bank-box{margin-top:18px;padding:14px;background:#fff;border:1px solid var(--line-soft);border-radius:12px}
+  .bank-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .bank-top .k{font-size:12px;font-weight:500;color:var(--sub2)}
+  .bank-info strong{display:block;margin-top:4px;font-size:14px;font-weight:500;letter-spacing:-.01em;-webkit-user-select:all;user-select:all}
+  .btn-copy{
+    flex:none;border:1px solid var(--line);background:#fff;color:var(--text);
+    padding:6px 13px;border-radius:980px;font-family:inherit;font-size:12px;font-weight:500;
+    cursor:pointer;white-space:nowrap;
+  }
+  .btn-copy:active{background:var(--fill)}
+
+  .btn-submit{
+    width:100%;margin-top:18px;height:50px;border:0;border-radius:980px;
+    background:var(--blue);color:#fff;font-family:inherit;font-size:17px;font-weight:500;letter-spacing:-.01em;
+    cursor:pointer;transition:background .18s var(--ease),opacity .18s var(--ease);
+  }
+  .btn-submit:active{background:#0062c4}
+  .btn-submit:disabled{opacity:.45;cursor:not-allowed}
+  .s-note{margin:12px 0 0;text-align:center;font-size:12px;line-height:1.6;color:var(--sub2);letter-spacing:-.01em}
+
+  .done-box{margin-top:16px;padding:16px;border-radius:12px;background:#fff;border:1px solid var(--line-soft);font-size:13px;line-height:1.7}
+  .done-box strong{display:block;font-size:14px;font-weight:600}
+  .done-box .row{margin-top:5px;color:var(--sub)}
+
+  /* footer */
+  .foot{margin-top:clamp(48px,8vw,72px);border-top:1px solid var(--line-soft);padding:22px 0 calc(36px + env(safe-area-inset-bottom))}
+  .foot-in{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--sub2);line-height:1.8;letter-spacing:-.01em}
+
+  /* toast */
+  .toast{
+    position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));
+    transform:translateX(-50%) translateY(10px);max-width:calc(100% - 40px);
+    background:rgba(29,29,31,.94);color:#fff;padding:11px 18px;border-radius:980px;
+    font-size:13px;font-weight:500;letter-spacing:-.01em;z-index:90;
+    opacity:0;pointer-events:none;
+    transition:opacity .2s var(--ease),transform .2s var(--ease);
+    box-shadow:0 14px 34px -18px rgba(0,0,0,.7);
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  .hidden{display:none!important}
+
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *{transition:none!important}
+  }
+
+  @media (min-width:560px){
+    .chip-grid{grid-template-columns:repeat(7,1fr)}
+  }
+  @media (min-width:900px){
+    .grid{grid-template-columns:minmax(0,1.35fr) minmax(320px,.85fr);gap:48px;align-items:start;padding-top:10px}
+    .summary-col{position:sticky;top:72px}
+    .step:first-child{padding-top:20px}
   }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <h1>🧦 버선 주문</h1>
-    <p id="headerSub">성의주 · 개당 15,000원 · 제작 약 4일 · 직접 픽업 / 택배(+3,500원)</p>
-  </header>
 
-  <div class="card">
-    <div class="section-label">1. 버선 사이즈 선택 <span class="req">필수</span></div>
-    <div class="chip-grid" id="sizeGrid"></div>
-
-    <div class="section-label">2. 수량</div>
-    <div style="display:flex; align-items:center; justify-content:space-between;">
-      <span style="font-size:13px; color:var(--text-sub);">개당 15,000원</span>
-      <div class="qty-box">
-        <button type="button" onclick="changeQty(-1)">-</button>
-        <span id="qtyVal">1</span>
-        <button type="button" onclick="changeQty(1)">+</button>
-      </div>
-    </div>
-
-    <div class="section-label">3. 수령 방식 <span class="req">필수</span></div>
-    <div class="delivery-cards">
-      <button type="button" class="deliv-card selected" id="btnPickup" onclick="setDelivery('pickup')">
-        <span class="title">🤝 직접 픽업</span>
-        <span class="sub">배송비 0원 · 현장 수령</span>
-      </button>
-      <button type="button" class="deliv-card" id="btnShip" onclick="setDelivery('ship')">
-        <span class="title">📦 택배 배송</span>
-        <span class="sub">배송비 +3,500원 추가</span>
-      </button>
-    </div>
-
-    <div id="pickupNote" class="info-box" style="margin-top:12px;">
-      <div class="section-label" style="margin-top:0;">직접 픽업 장소 <span class="req">필수</span></div>
-      <div class="chip-row" id="pickupPlaceRow" style="margin-bottom:10px;">
-        <button type="button" class="chip selected" id="placeYongin" onclick="setPickupPlace('용인대학교')">용인대학교</button>
-        <button type="button" class="chip" id="placeVenue" onclick="setPickupPlace('시합장')">시합장</button>
-      </div>
-      <div class="field" id="pickupTimeBlock" style="margin-bottom:0;">
-        <label>희망 픽업 시간 (용인대학교 선택 시) <span class="req">*</span></label>
-        <input type="text" id="pickupTime" placeholder="예: 12/10(수) 오후 2시">
-      </div>
-      <div id="venueNote" class="hidden" style="font-size:12px; color:var(--text-sub);">
-        📍 시합장 현장 수령 (상세 시간은 추후 안내)
-      </div>
-    </div>
-
-    <div id="addressBlock" class="hidden" style="margin-top:12px;">
-      <div class="field">
-        <label>받는 주소 (도로명·지번) <span class="req">*</span></label>
-        <input type="text" id="addr1" placeholder="예: 경기도 용인시 처인구 용인대학로 134">
-      </div>
-      <div class="field">
-        <label>상세 주소 (동·호수) <span class="req">*</span></label>
-        <input type="text" id="addr2" placeholder="예: 101동 1001호">
-      </div>
-    </div>
-
-    <div class="section-label">4. 주문자 정보 <span class="req">필수</span></div>
-    <div class="field">
-      <label>이름 <span class="req">*</span></label>
-      <input type="text" id="buyerName" placeholder="홍길동">
-    </div>
-    <div class="field">
-      <label>연락처 <span class="req">*</span></label>
-      <input type="tel" id="buyerPhone" placeholder="010-1234-5678">
-    </div>
-    <div class="field">
-      <label>입금자명 (주문자명과 다를 경우만)</label>
-      <input type="text" id="depositor" placeholder="동일하면 비워두세요">
-    </div>
-    <div class="field">
-      <label>기타 옵션 / 요청사항 (직접 입력 · 선택)</label>
-      <textarea id="memo" rows="2" placeholder="기타 옵션이나 요청사항이 있으면 직접 적어주세요"></textarea>
-    </div>
+<nav class="nav">
+  <div class="nav-in">
+    <span class="brand"><i aria-hidden="true"></i>수제 버선</span>
+    <a class="nav-cta" href="#order">주문하기</a>
   </div>
+</nav>
 
-  <div class="card">
-    <div class="summary-row">
-      <span>수제 버선 (<span id="sumSize">250mm</span> × <span id="sumQty">1</span>)</span>
-      <span id="sumItemPrice">15,000원</span>
-    </div>
-    <div class="summary-row">
-      <span>수령 방식 (<span id="sumDelivLabel">직접 픽업</span>)</span>
-      <span id="sumShipPrice">0원</span>
-    </div>
-    <div class="summary-total">
+<header class="hero">
+  <h1>수제 버선</h1>
+  <p class="hero-sub">성의주 · 개당 15,000원 · 제작 약 4일</p>
+
+  <div class="hero-art" aria-hidden="true">
+    <svg viewBox="0 0 360 270">
+      <defs>
+        <linearGradient id="cloth" x1="0" y1="0" x2=".55" y2="1">
+          <stop offset="0" stop-color="#FFFFFF"/>
+          <stop offset="52%" stop-color="#FBF8F1"/>
+          <stop offset="100%" stop-color="#EDE6D9"/>
+        </linearGradient>
+        <linearGradient id="naj" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#7FCFC4"/>
+          <stop offset=".38" stop-color="#B7A6DC"/>
+          <stop offset=".72" stop-color="#D9C79C"/>
+          <stop offset="1" stop-color="#EFE9DC"/>
+        </linearGradient>
+        <radialGradient id="sh" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stop-color="#1d1d1f" stop-opacity=".10"/>
+          <stop offset="100%" stop-color="#1d1d1f" stop-opacity="0"/>
+        </radialGradient>
+        <clipPath id="sockClip">
+          <path d="M198 32 L268 32 L268 156 C268 208 254 234 222 240 C196 245 164 241 136 232 L96 218 C70 209 56 195 58 177 C60 161 72 154 86 160 C108 169 130 177 152 171 C172 165 186 155 198 148 Z"/>
+        </clipPath>
+      </defs>
+
+      <ellipse cx="178" cy="252" rx="120" ry="10" fill="url(#sh)"/>
+
+      <path d="M198 32 L268 32 L268 156 C268 208 254 234 222 240 C196 245 164 241 136 232 L96 218 C70 209 56 195 58 177 C60 161 72 154 86 160 C108 169 130 177 152 171 C172 165 186 155 198 148 Z"
+            fill="url(#cloth)" stroke="#E3DCCD" stroke-width="1.2" stroke-linejoin="round"/>
+
+      <g clip-path="url(#sockClip)">
+        <ellipse cx="224" cy="96" rx="24" ry="42" fill="#FFFFFF" opacity=".65"/>
+        <path d="M150 168 C172 176 196 186 214 200 C226 209 232 220 232 232 L232 244 L196 240 C176 234 156 224 142 214 Z"
+              fill="#000000" opacity=".035"/>
+      </g>
+
+      <ellipse cx="233" cy="32" rx="35" ry="8" fill="#FFFDF8" stroke="url(#naj)" stroke-width="1.4" stroke-opacity=".85"/>
+
+      <path d="M118 259 C160 265 214 265 252 259" fill="none" stroke="url(#naj)" stroke-width="1.1" stroke-opacity=".55" stroke-linecap="round"/>
+    </svg>
+  </div>
+</header>
+<div class="rule" aria-hidden="true"></div>
+
+<main class="wrap order" id="order">
+  <div class="order-head">
+    <h2>주문하기</h2>
+    <div class="head-total">
       <span>총 입금 금액</span>
-      <span id="sumTotalPrice">15,000원</span>
+      <b id="headTotal">15,000원</b>
     </div>
-
-    <div class="bank-box">
-      <div class="bank-info">
-        <span>입금 계좌</span>
-        <strong id="bankText">토스뱅크 1000-3447-2343 (성의주)</strong>
-      </div>
-      <button type="button" class="btn-copy" onclick="copyBank()">계좌 복사</button>
-    </div>
-
-    <button type="button" class="btn-primary" id="submitBtn" onclick="submitOrder()">주문하기</button>
-    <div id="doneBox" class="done-box hidden"></div>
   </div>
-</div>
 
-<div id="toast" class="toast hidden"></div>
+  <div class="grid">
+    <div class="steps">
+
+      <section class="step" aria-labelledby="step1">
+        <div class="step-head">
+          <span class="step-k" aria-hidden="true">1</span>
+          <h3 id="step1">사이즈</h3>
+          <span class="req">필수</span>
+        </div>
+        <div class="chip-grid" id="sizeGrid"></div>
+      </section>
+
+      <section class="step" aria-labelledby="step2">
+        <div class="step-head">
+          <span class="step-k" aria-hidden="true">2</span>
+          <h3 id="step2">수량</h3>
+        </div>
+        <div class="qty-line">
+          <span class="qty-unit">개당 15,000원</span>
+          <div class="stepper">
+            <button type="button" onclick="changeQty(-1)" aria-label="수량 줄이기">−</button>
+            <span id="qtyVal" aria-live="polite">1</span>
+            <button type="button" onclick="changeQty(1)" aria-label="수량 늘리기">+</button>
+          </div>
+        </div>
+        <p class="qty-sub">소계 <b id="qtySub">15,000원</b></p>
+      </section>
+
+      <section class="step" aria-labelledby="step3">
+        <div class="step-head">
+          <span class="step-k" aria-hidden="true">3</span>
+          <h3 id="step3">수령 방식</h3>
+          <span class="req">필수</span>
+        </div>
+        <div class="deliv-grid">
+          <button type="button" class="deliv selected" id="btnPickup" onclick="setDelivery('pickup')" aria-pressed="true">
+            <span class="t">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round">
+                <path d="M8 1.7c-2.85 0-5.15 2.3-5.15 5.15C2.85 10.6 8 14.4 8 14.4s5.15-3.8 5.15-7.55C13.15 4 10.85 1.7 8 1.7z"/>
+                <circle cx="8" cy="6.75" r="1.85"/>
+              </svg>
+              직접 픽업
+            </span>
+            <span class="s">용인대학교 · 시합장</span>
+            <span class="p">배송비 0원</span>
+          </button>
+          <button type="button" class="deliv" id="btnShip" onclick="setDelivery('ship')" aria-pressed="false">
+            <span class="t">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round">
+                <path d="M8 1.9 14 4.5v6.2L8 13.4 2 10.7V4.5z"/>
+                <path d="M2 4.5 8 7.1l6-2.6M8 7.1v6.3"/>
+              </svg>
+              택배 배송
+            </span>
+            <span class="s">주소로 발송</span>
+            <span class="p">배송비 +3,500원</span>
+          </button>
+        </div>
+
+        <div id="pickupNote" class="subpanel">
+          <p class="cap">픽업 장소</p>
+          <div class="chip-row" id="pickupPlaceRow" style="margin-bottom:14px;">
+            <button type="button" class="chip sm selected" id="placeYongin" onclick="setPickupPlace('용인대학교')" aria-pressed="true">용인대학교</button>
+            <button type="button" class="chip sm" id="placeVenue" onclick="setPickupPlace('시합장')" aria-pressed="false">시합장</button>
+          </div>
+          <div class="field" id="pickupTimeBlock" style="margin-bottom:0;">
+            <label for="pickupTime">희망 픽업 시간</label>
+            <input type="text" id="pickupTime" placeholder="예: 12/10(수) 오후 2시">
+          </div>
+          <div id="venueNote" class="hidden">
+            <p class="hint">시합장 현장 수령 · 상세 시간은 추후 안내드립니다.</p>
+          </div>
+        </div>
+
+        <div id="addressBlock" class="subpanel hidden">
+          <div class="field">
+            <label for="addr1">받는 주소 (도로명·지번)</label>
+            <input type="text" id="addr1" placeholder="예: 경기도 용인시 처인구 용인대학로 134">
+          </div>
+          <div class="field">
+            <label for="addr2">상세 주소 (동·호수)</label>
+            <input type="text" id="addr2" placeholder="예: 101동 1001호">
+          </div>
+        </div>
+      </section>
+
+      <section class="step" aria-labelledby="step4">
+        <div class="step-head">
+          <span class="step-k" aria-hidden="true">4</span>
+          <h3 id="step4">주문자 정보</h3>
+          <span class="req">필수</span>
+        </div>
+        <div class="field">
+          <label for="buyerName">이름</label>
+          <input type="text" id="buyerName" placeholder="홍길동" autocomplete="name">
+        </div>
+        <div class="field">
+          <label for="buyerPhone">연락처</label>
+          <input type="tel" id="buyerPhone" placeholder="010-1234-5678" autocomplete="tel" inputmode="tel">
+        </div>
+        <div class="field">
+          <label for="depositor">입금자명 <span class="r">주문자와 다를 때만</span></label>
+          <input type="text" id="depositor" placeholder="동일하면 비워두세요">
+        </div>
+        <div class="field">
+          <label for="memo">요청사항 <span class="r">선택</span></label>
+          <textarea id="memo" rows="2" placeholder="기타 옵션이나 요청사항이 있으면 적어 주세요"></textarea>
+        </div>
+      </section>
+
+    </div>
+
+    <div class="summary-col">
+      <div class="summary">
+        <h2>주문 요약</h2>
+        <div class="s-row">
+          <span>수제 버선 <span id="sumSize">250mm</span> × <span id="sumQty">1</span></span>
+          <span id="sumItemPrice">15,000원</span>
+        </div>
+        <div class="s-row">
+          <span>수령 방식 <span id="sumDelivLabel">직접 픽업</span></span>
+          <span id="sumShipPrice">0원</span>
+        </div>
+        <div class="s-total">
+          <span class="l">총 입금 금액</span>
+          <span class="v" id="sumTotalPrice">15,000원</span>
+        </div>
+
+        <div class="bank-box">
+          <div class="bank-top">
+            <span class="k">입금 계좌</span>
+            <button type="button" class="btn-copy" onclick="copyBank()">계좌 복사</button>
+          </div>
+          <div class="bank-info">
+            <strong id="bankText">토스뱅크 1000-3447-2343 (성의주)</strong>
+          </div>
+        </div>
+
+        <button type="button" class="btn-submit" id="submitBtn" onclick="submitOrder()">주문하기</button>
+        <p class="s-note">제출 후 위 계좌로 입금해 주세요. 입금 확인 후 제작이 시작됩니다.</p>
+        <div id="doneBox" class="done-box hidden"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <span>성의주 수제 버선 · 토스뱅크 1000-3447-2343 (성의주)</span>
+      <span>직접 픽업 · 택배 배송</span>
+    </div>
+  </footer>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script>
   // ====== 템플릿 수정 설정 (CONFIG) ======
@@ -255,7 +459,9 @@
     sizes: ['220', '230', '240', '250', '260', '270', '280'],
     bankAccount: '토스뱅크 1000-3447-2343 (성의주)',
     // 구글 시트 Apps Script 웹앱 배포 URL을 넣으면 자동 저장됩니다.
-    appsScriptUrl: 'https://script.google.com/macros/s/AKfycbyMnfUvrrR06pZ9Jv9T-p2JGOxSgW_7dyUxK62yNi_OeyAdM-W9uHinf2GXnmfVhceMCQ/exec'
+    appsScriptUrl: 'https://script.google.com/macros/s/AKfycbyMnfUvrrR06pZ9Jv9T-p2JGOxSgW_7dyUxK62yNi_OeyAdM-W9uHinf2GXnmfVhceMCQ/exec',
+    // true이면 실제 전송 없이 화면만 보여 줍니다(미리보기용).
+    previewMode: false
   };
   // =====================================
 
@@ -264,9 +470,9 @@
   function showToast(msg) {
     const t = document.getElementById('toast');
     t.textContent = msg;
-    t.classList.remove('hidden');
+    t.classList.add('show');
     clearTimeout(window._toastTimer);
-    window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2200);
+    window._toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
   }
 
   function renderSizes() {
@@ -277,6 +483,7 @@
       b.type = 'button';
       b.className = 'chip' + (state.size === s ? ' selected' : '');
       b.textContent = s + 'mm';
+      b.setAttribute('aria-pressed', state.size === s ? 'true' : 'false');
       b.onclick = () => { state.size = s; renderSizes(); updateSummary(); };
       sg.appendChild(b);
     });
@@ -292,6 +499,8 @@
     state.pickupPlace = place;
     document.getElementById('placeYongin').classList.toggle('selected', place === '용인대학교');
     document.getElementById('placeVenue').classList.toggle('selected', place === '시합장');
+    document.getElementById('placeYongin').setAttribute('aria-pressed', place === '용인대학교' ? 'true' : 'false');
+    document.getElementById('placeVenue').setAttribute('aria-pressed', place === '시합장' ? 'true' : 'false');
     document.getElementById('pickupTimeBlock').classList.toggle('hidden', place !== '용인대학교');
     document.getElementById('venueNote').classList.toggle('hidden', place !== '시합장');
   }
@@ -300,6 +509,8 @@
     state.delivery = mode;
     document.getElementById('btnPickup').classList.toggle('selected', mode === 'pickup');
     document.getElementById('btnShip').classList.toggle('selected', mode === 'ship');
+    document.getElementById('btnPickup').setAttribute('aria-pressed', mode === 'pickup' ? 'true' : 'false');
+    document.getElementById('btnShip').setAttribute('aria-pressed', mode === 'ship' ? 'true' : 'false');
     document.getElementById('pickupNote').classList.toggle('hidden', mode !== 'pickup');
     document.getElementById('addressBlock').classList.toggle('hidden', mode !== 'ship');
     updateSummary();
@@ -315,13 +526,41 @@
     document.getElementById('sumDelivLabel').textContent = state.delivery === 'ship' ? '택배 배송' : '직접 픽업';
     document.getElementById('sumShipPrice').textContent = ship.toLocaleString() + '원';
     document.getElementById('sumTotalPrice').textContent = total.toLocaleString() + '원';
+    const qtySub = document.getElementById('qtySub');
+    if (qtySub) qtySub.textContent = itemTotal.toLocaleString() + '원';
+    const head = document.getElementById('headTotal');
+    if (head) head.textContent = total.toLocaleString() + '원';
   }
 
   function copyBank() {
+    const done = () => showToast('계좌번호가 복사되었습니다');
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(CONFIG.bankAccount).then(() => showToast('계좌번호가 복사되었습니다'));
+      navigator.clipboard.writeText(CONFIG.bankAccount).then(done).catch(legacyCopy);
     } else {
-      showToast(CONFIG.bankAccount);
+      legacyCopy();
+    }
+    function legacyCopy() {
+      const el = document.getElementById('bankText');
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = CONFIG.bankAccount;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-1000px';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) return done();
+      } catch (e) {}
+      try {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+      } catch (e) {}
+      showToast('계좌번호를 길게 눌러 복사해 주세요');
     }
   }
 
@@ -363,7 +602,7 @@
     btn.disabled = true;
     btn.textContent = '제출 중...';
 
-    if (CONFIG.appsScriptUrl) {
+    if (CONFIG.appsScriptUrl && !CONFIG.previewMode) {
       try {
         await fetch(CONFIG.appsScriptUrl, {
           method: 'POST',
@@ -381,11 +620,13 @@
     const s = document.createElement('strong');
     s.textContent = '✅ 주문 접수 완료 (' + payload.name + ' · ' + payload.size + ' × ' + payload.qty + ')';
     const d1 = document.createElement('div');
-    d1.style.marginTop = '4px';
+    d1.className = 'row';
     d1.textContent = '입금 금액: ' + total.toLocaleString() + '원 · 계좌: ' + CONFIG.bankAccount;
     const d2 = document.createElement('div');
-    d2.style.marginTop = '4px';
-    d2.textContent = CONFIG.appsScriptUrl ? '주문 내역이 구글 시트에 자동 저장되었습니다.' : '※ 구글 시트 URL 연결 전 상태입니다. 아래 내역을 복사해 전달해 주세요.';
+    d2.className = 'row';
+    d2.textContent = CONFIG.previewMode
+      ? '미리보기 화면입니다. 실제 주문은 전송되지 않았습니다.'
+      : (CONFIG.appsScriptUrl ? '주문 내역이 구글 시트에 자동 저장되었습니다.' : '※ 구글 시트 URL 연결 전 상태입니다. 아래 내역을 복사해 전달해 주세요.');
     db.appendChild(s);
     db.appendChild(d1);
     db.appendChild(d2);
