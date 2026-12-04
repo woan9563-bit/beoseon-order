@@ -868,7 +868,9 @@ function checkSheetWatchAndNotify() {
     var props = PropertiesService.getScriptProperties();
     var state = readWatchState_(props);
     var sh = getOrderSheet_();
-    var info = scanOrderRows_(sh, state.doneMs);
+    // 첫 실행에는 최근 24시간 완료 건만 '신규'로 본다 (설치 직후 과거 완료 행 폭탄 방지)
+    var doneFromMs = state.doneMs || (Date.now() - WAIT_LIMIT_MS);
+    var info = scanOrderRows_(sh, doneFromMs);
 
     if (!info.counts.check && !info.counts.wait && !info.counts.done) {
       return { ok: true, sent: false, reason: '알림 대상 없음', counts: info.counts };
