@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>성의주 수제 버선 주문 · 수요조사</title>
+<title>버선 주문</title>
 <style>
   :root {
     --bg: #f7f5f0;
@@ -142,8 +142,8 @@
 <body>
 <div class="wrap">
   <header>
-    <h1>🧦 성의주 수제 버선 주문</h1>
-    <p id="headerSub">개당 15,000원 · 제작 약 4일 · 직접 픽업 / 택배(+3,500원)</p>
+    <h1>🧦 버선 주문</h1>
+    <p id="headerSub">성의주 · 개당 15,000원 · 제작 약 4일 · 직접 픽업 / 택배(+3,500원)</p>
   </header>
 
   <div class="card">
@@ -239,7 +239,7 @@
       <button type="button" class="btn-copy" onclick="copyBank()">계좌 복사</button>
     </div>
 
-    <button type="button" class="btn-primary" id="submitBtn" onclick="submitOrder()">주문 · 수요조사 제출하기</button>
+    <button type="button" class="btn-primary" id="submitBtn" onclick="submitOrder()">주문하기</button>
     <div id="doneBox" class="done-box hidden"></div>
   </div>
 </div>
@@ -392,7 +392,7 @@
     db.classList.remove('hidden');
 
     btn.disabled = false;
-    btn.textContent = '주문 · 수요조사 제출하기';
+    btn.textContent = '주문하기';
     showToast('주문이 접수되었습니다');
   }
 
