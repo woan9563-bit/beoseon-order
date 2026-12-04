@@ -665,7 +665,7 @@
     const isGroup = state.mode === 'group';
     const qty = isGroup ? groupTotalQty() : state.qty;
     const itemTotal = CONFIG.unitPrice * qty;
-    const ship = state.delivery === 'ship' ? CONFIG.shipFee : 0;
+    const ship = (state.delivery === 'ship' && qty > 0) ? CONFIG.shipFee : 0;
     const total = itemTotal + ship;
 
     const sumTitle = document.getElementById('sumTitle');
@@ -767,7 +767,7 @@
     if (state.delivery === 'ship' && !addr1) return showToast('배송 주소를 입력해 주세요');
 
     const itemTotal = CONFIG.unitPrice * qty;
-    const ship = state.delivery === 'ship' ? CONFIG.shipFee : 0;
+    const ship = (state.delivery === 'ship' && qty > 0) ? CONFIG.shipFee : 0;
     const total = itemTotal + ship;
     const sizeText = isGroup ? '[단체] ' + groupSummaryText() : state.size + 'mm';
     const memoText = isGroup ? '[단체: ' + groupName + ']' + (memo ? ' ' + memo : '') : memo;
