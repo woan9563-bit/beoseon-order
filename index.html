@@ -94,7 +94,7 @@
 
   .grid{display:grid;grid-template-columns:1fr;gap:6px;padding-top:6px}
   .step{padding:26px 0;border-top:1px solid var(--line-soft)}
-  .step:first-child{border-top:0}
+  .step:first-child,.step.first-visible{border-top:0}
   .step-head{display:flex;align-items:center;gap:10px;margin-bottom:16px}
   .step-k{
     flex:none;width:22px;height:22px;border-radius:50%;background:var(--fill);
@@ -116,6 +116,40 @@
   .chip:hover{border-color:#9d9da2}
   .chip.selected{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
   .chip.sm{min-height:44px;padding:0 18px;font-size:14px;border-radius:980px}
+
+  /* order mode segment */
+  .segmented{
+    display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:2px;
+    background:var(--fill);border-radius:12px;
+  }
+  .segmented button{
+    border:0;background:transparent;border-radius:10px;padding:10px 0;
+    font-family:inherit;font-size:14px;font-weight:500;color:var(--sub);letter-spacing:-.01em;
+    cursor:pointer;
+    transition:background .2s var(--ease),color .2s var(--ease),box-shadow .2s var(--ease);
+  }
+  .segmented button.selected{
+    background:#fff;color:var(--text);font-weight:600;
+    box-shadow:0 1px 3px rgba(0,0,0,.1),0 0 0 .5px rgba(0,0,0,.04);
+  }
+
+  /* group size rows */
+  .size-rows{display:flex;flex-direction:column;margin-top:-6px}
+  .size-row{
+    display:flex;align-items:center;justify-content:space-between;gap:14px;
+    padding:8px 0;border-top:1px solid var(--line-soft);
+  }
+  .size-row:first-child{border-top:0}
+  .size-row .lbl{font-size:15px;font-weight:500;letter-spacing:-.01em;color:var(--sub2);transition:color .18s var(--ease)}
+  .size-row.on .lbl{color:var(--text)}
+  .size-row .stepper button{width:34px;height:34px;font-size:18px}
+  .stepper-input{
+    width:46px;height:34px;padding:0;border:0;border-radius:8px;background:transparent;
+    text-align:center;font-family:inherit;font-size:15px;font-weight:600;letter-spacing:-.02em;
+    color:var(--text);-moz-appearance:textfield;
+  }
+  .stepper-input:focus{outline:none;background:var(--fill)}
+  .size-row.zero .stepper-input{color:var(--sub2);font-weight:500}
 
   .qty-line{display:flex;align-items:center;justify-content:space-between;gap:14px}
   .qty-unit{font-size:15px;color:var(--sub);letter-spacing:-.01em}
@@ -267,7 +301,12 @@
   <div class="grid">
     <div class="steps">
 
-      <section class="step" aria-labelledby="step1">
+      <div class="segmented" role="tablist" aria-label="주문 구분">
+        <button type="button" id="modePersonal" class="selected" role="tab" aria-selected="true" onclick="setMode('personal')">개인 주문</button>
+        <button type="button" id="modeGroup" role="tab" aria-selected="false" onclick="setMode('group')">단체 주문</button>
+      </div>
+
+      <section class="step" id="stepSize" aria-labelledby="step1">
         <div class="step-head">
           <span class="step-k" aria-hidden="true">1</span>
           <h3 id="step1">사이즈</h3>
@@ -276,7 +315,7 @@
         <div class="chip-grid" id="sizeGrid"></div>
       </section>
 
-      <section class="step" aria-labelledby="step2">
+      <section class="step" id="stepQty" aria-labelledby="step2">
         <div class="step-head">
           <span class="step-k" aria-hidden="true">2</span>
           <h3 id="step2">수량</h3>
@@ -292,7 +331,29 @@
         <p class="qty-sub">소계 <b id="qtySub">15,000원</b></p>
       </section>
 
-      <section class="step" aria-labelledby="step3">
+      <section class="step hidden" id="stepGroupName" aria-labelledby="stepg1">
+        <div class="step-head">
+          <span class="step-k" aria-hidden="true">1</span>
+          <h3 id="stepg1">단체 정보</h3>
+          <span class="req">필수</span>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label for="groupName">단체명 / 소속</label>
+          <input type="text" id="groupName" placeholder="예: 용인대 택견전공" autocomplete="organization">
+        </div>
+      </section>
+
+      <section class="step hidden" id="stepGroupQty" aria-labelledby="stepg2">
+        <div class="step-head">
+          <span class="step-k" aria-hidden="true">2</span>
+          <h3 id="stepg2">사이즈별 수량</h3>
+          <span class="req">필수</span>
+        </div>
+        <div class="size-rows" id="groupSizeRows"></div>
+        <p class="qty-sub">총 <b id="groupQtyTotal">0</b>켤레 · <b id="groupItemSub">0원</b></p>
+      </section>
+
+      <section class="step" id="stepDelivery" aria-labelledby="step3">
         <div class="step-head">
           <span class="step-k" aria-hidden="true">3</span>
           <h3 id="step3">수령 방식</h3>
@@ -350,14 +411,14 @@
         </div>
       </section>
 
-      <section class="step" aria-labelledby="step4">
+      <section class="step" id="stepBuyer" aria-labelledby="step4">
         <div class="step-head">
           <span class="step-k" aria-hidden="true">4</span>
           <h3 id="step4">주문자 정보</h3>
           <span class="req">필수</span>
         </div>
         <div class="field">
-          <label for="buyerName">이름</label>
+          <label for="buyerName"><span id="buyerNameLabel">이름</span></label>
           <input type="text" id="buyerName" placeholder="홍길동" autocomplete="name">
         </div>
         <div class="field">
@@ -380,8 +441,12 @@
       <div class="summary">
         <h2>주문 요약</h2>
         <div class="s-row">
-          <span>택견 버선 <span id="sumSize">250mm</span> × <span id="sumQty">1</span></span>
+          <span><span id="sumTitle">택견 버선</span> <span id="sumSize">250mm</span> <span id="sumMul">×</span> <span id="sumQty">1</span></span>
           <span id="sumItemPrice">15,000원</span>
+        </div>
+        <div class="s-row hidden" id="sumGroupRow">
+          <span>단체명</span>
+          <span id="sumGroupName">—</span>
         </div>
         <div class="s-row">
           <span>수령 방식 <span id="sumDelivLabel">직접 픽업</span></span>
@@ -434,7 +499,118 @@
   };
   // =====================================
 
-  let state = { size: '250', qty: 1, delivery: 'pickup', pickupPlace: '용인대학교' };
+  let state = {
+    mode: 'personal',
+    size: '250', qty: 1,
+    delivery: 'pickup', pickupPlace: '용인대학교',
+    group: {}
+  };
+  CONFIG.sizes.forEach(s => { state.group[s] = 0; });
+
+  function setMode(mode) {
+    state.mode = mode;
+    const isGroup = mode === 'group';
+    const p = document.getElementById('modePersonal');
+    const g = document.getElementById('modeGroup');
+    p.classList.toggle('selected', !isGroup);
+    g.classList.toggle('selected', isGroup);
+    p.setAttribute('aria-selected', isGroup ? 'false' : 'true');
+    g.setAttribute('aria-selected', isGroup ? 'true' : 'false');
+    document.getElementById('stepSize').classList.toggle('hidden', isGroup);
+    document.getElementById('stepQty').classList.toggle('hidden', isGroup);
+    document.getElementById('stepGroupName').classList.toggle('hidden', !isGroup);
+    document.getElementById('stepGroupQty').classList.toggle('hidden', !isGroup);
+    document.getElementById('buyerNameLabel').textContent = isGroup ? '대표자 이름' : '이름';
+    markFirstStep();
+    updateSummary();
+  }
+
+  function markFirstStep() {
+    const steps = Array.from(document.querySelectorAll('.steps .step'));
+    steps.forEach(el => el.classList.remove('first-visible'));
+    const first = steps.find(el => !el.classList.contains('hidden'));
+    if (first) first.classList.add('first-visible');
+  }
+
+  function renderGroupRows() {
+    const box = document.getElementById('groupSizeRows');
+    box.innerHTML = '';
+    CONFIG.sizes.forEach(s => {
+      const row = document.createElement('div');
+      row.className = 'size-row zero';
+      row.id = 'srow-' + s;
+
+      const lbl = document.createElement('span');
+      lbl.className = 'lbl';
+      lbl.textContent = s + 'mm';
+
+      const st = document.createElement('div');
+      st.className = 'stepper';
+
+      const minus = document.createElement('button');
+      minus.type = 'button';
+      minus.textContent = '−';
+      minus.setAttribute('aria-label', s + 'mm 수량 줄이기');
+      minus.onclick = () => changeGroupQty(s, -1);
+
+      const inp = document.createElement('input');
+      inp.type = 'text';
+      inp.className = 'stepper-input';
+      inp.id = 'gqty-' + s;
+      inp.value = '0';
+      inp.inputMode = 'numeric';
+      inp.autocomplete = 'off';
+      inp.setAttribute('aria-label', s + 'mm 수량');
+      inp.oninput = () => {
+        const digits = inp.value.replace(/[^0-9]/g, '');
+        if (digits !== inp.value) inp.value = digits;
+        setGroupQty(s, parseInt(digits || '0', 10), false);
+      };
+      inp.onblur = () => { inp.value = String(state.group[s]); };
+      inp.onfocus = () => { if (inp.value === '0') inp.select(); };
+
+      const plus = document.createElement('button');
+      plus.type = 'button';
+      plus.textContent = '+';
+      plus.setAttribute('aria-label', s + 'mm 수량 늘리기');
+      plus.onclick = () => changeGroupQty(s, 1);
+
+      st.appendChild(minus);
+      st.appendChild(inp);
+      st.appendChild(plus);
+      row.appendChild(lbl);
+      row.appendChild(st);
+      box.appendChild(row);
+    });
+  }
+
+  function setGroupQty(size, v, syncInput) {
+    const n = Math.max(0, Math.min(999, isNaN(v) ? 0 : v));
+    state.group[size] = n;
+    const inp = document.getElementById('gqty-' + size);
+    if (inp && syncInput !== false) inp.value = String(n);
+    const row = document.getElementById('srow-' + size);
+    if (row) {
+      row.classList.toggle('on', n > 0);
+      row.classList.toggle('zero', n === 0);
+    }
+    updateSummary();
+  }
+
+  function changeGroupQty(size, d) {
+    setGroupQty(size, state.group[size] + d, true);
+  }
+
+  function groupTotalQty() {
+    return CONFIG.sizes.reduce((a, s) => a + (state.group[s] || 0), 0);
+  }
+
+  function groupSummaryText() {
+    return CONFIG.sizes
+      .filter(s => state.group[s] > 0)
+      .map(s => s + '×' + state.group[s])
+      .join(', ');
+  }
 
   function showToast(msg) {
     const t = document.getElementById('toast');
@@ -486,19 +662,53 @@
   }
 
   function updateSummary() {
-    const itemTotal = CONFIG.unitPrice * state.qty;
+    const isGroup = state.mode === 'group';
+    const qty = isGroup ? groupTotalQty() : state.qty;
+    const itemTotal = CONFIG.unitPrice * qty;
     const ship = state.delivery === 'ship' ? CONFIG.shipFee : 0;
     const total = itemTotal + ship;
-    document.getElementById('sumSize').textContent = state.size + 'mm';
-    document.getElementById('sumQty').textContent = state.qty;
+
+    const sumTitle = document.getElementById('sumTitle');
+    const sumSize = document.getElementById('sumSize');
+    const sumMul = document.getElementById('sumMul');
+    const sumQty = document.getElementById('sumQty');
+
+    if (isGroup) {
+      sumTitle.textContent = '단체 버선';
+      const sm = groupSummaryText();
+      sumSize.textContent = sm || '사이즈 미선택';
+      sumMul.classList.toggle('hidden', qty < 1);
+      sumQty.classList.toggle('hidden', qty < 1);
+      sumQty.textContent = qty;
+    } else {
+      sumTitle.textContent = '택견 버선';
+      sumSize.textContent = state.size + 'mm';
+      sumMul.classList.remove('hidden');
+      sumQty.classList.remove('hidden');
+      sumQty.textContent = state.qty;
+    }
+
     document.getElementById('sumItemPrice').textContent = itemTotal.toLocaleString() + '원';
     document.getElementById('sumDelivLabel').textContent = state.delivery === 'ship' ? '택배 배송' : '직접 픽업';
     document.getElementById('sumShipPrice').textContent = ship.toLocaleString() + '원';
     document.getElementById('sumTotalPrice').textContent = total.toLocaleString() + '원';
+
     const qtySub = document.getElementById('qtySub');
     if (qtySub) qtySub.textContent = itemTotal.toLocaleString() + '원';
     const head = document.getElementById('headTotal');
     if (head) head.textContent = total.toLocaleString() + '원';
+
+    const gq = document.getElementById('groupQtyTotal');
+    if (gq) gq.textContent = String(qty);
+    const gsub = document.getElementById('groupItemSub');
+    if (gsub) gsub.textContent = itemTotal.toLocaleString() + '원';
+
+    const gRow = document.getElementById('sumGroupRow');
+    if (gRow) {
+      const gn = (document.getElementById('groupName').value || '').trim();
+      gRow.classList.toggle('hidden', !(isGroup && gn));
+      document.getElementById('sumGroupName').textContent = gn;
+    }
   }
 
   function copyBank() {
@@ -534,6 +744,7 @@
   }
 
   async function submitOrder() {
+    const isGroup = state.mode === 'group';
     const name = document.getElementById('buyerName').value.trim();
     const phone = document.getElementById('buyerPhone').value.trim();
     const addr1 = document.getElementById('addr1').value.trim();
@@ -541,30 +752,39 @@
     const pickupTime = document.getElementById('pickupTime').value.trim();
     const depositor = document.getElementById('depositor').value.trim();
     const memo = document.getElementById('memo').value.trim();
+    const groupName = document.getElementById('groupName').value.trim();
 
-    if (!name) return showToast('이름을 입력해 주세요');
+    const qty = isGroup ? groupTotalQty() : state.qty;
+    if (isGroup && !groupName) return showToast('단체명(소속)을 입력해 주세요');
+    if (isGroup && qty < 1) return showToast('사이즈별 수량을 1켤레 이상 선택해 주세요');
+    if (!name) return showToast(isGroup ? '대표자 이름을 입력해 주세요' : '이름을 입력해 주세요');
     if (!phone) return showToast('연락처를 입력해 주세요');
     if (state.delivery === 'pickup' && state.pickupPlace === '용인대학교' && !pickupTime) {
       return showToast('용인대학교 희망 픽업 시간을 입력해 주세요');
     }
     if (state.delivery === 'ship' && !addr1) return showToast('배송 주소를 입력해 주세요');
 
-    const itemTotal = CONFIG.unitPrice * state.qty;
+    const itemTotal = CONFIG.unitPrice * qty;
     const ship = state.delivery === 'ship' ? CONFIG.shipFee : 0;
     const total = itemTotal + ship;
+    const sizeText = isGroup ? '[단체] ' + groupSummaryText() : state.size + 'mm';
+    const memoText = isGroup ? '[단체: ' + groupName + ']' + (memo ? ' ' + memo : '') : memo;
     const payload = {
       timestamp: new Date().toISOString(),
       name,
       phone,
       depositor: depositor || name,
-      size: state.size + 'mm',
-      qty: state.qty,
+      size: sizeText,
+      qty: qty,
       delivery: state.delivery === 'ship' ? '택배배송' : '직접픽업',
       pickupPlace: state.delivery === 'pickup' ? state.pickupPlace : '',
       pickupTime: (state.delivery === 'pickup' && state.pickupPlace === '용인대학교') ? pickupTime : '',
       address: state.delivery === 'ship' ? (addr1 + (addr2 ? ' ' + addr2 : '')) : (state.pickupPlace + (state.pickupPlace === '용인대학교' && pickupTime ? ' (' + pickupTime + ')' : '')),
       total,
-      memo
+      totalAmount: total,
+      orderType: isGroup ? '단체' : '개인',
+      groupName: isGroup ? groupName : '',
+      memo: memoText
     };
 
     const btn = document.getElementById('submitBtn');
@@ -587,7 +807,16 @@
     const db = document.getElementById('doneBox');
     db.innerHTML = '';
     const s = document.createElement('strong');
-    s.textContent = '✅ 주문 접수 완료 (' + payload.name + ' · ' + payload.size + ' × ' + payload.qty + ')';
+    s.textContent = isGroup
+      ? '✅ 단체 주문 접수 완료 (' + name + ' · ' + groupName + ' · ' + qty + '켤레)'
+      : '✅ 주문 접수 완료 (' + name + ' · ' + sizeText + ' × ' + qty + ')';
+    db.appendChild(s);
+    if (isGroup) {
+      const d0 = document.createElement('div');
+      d0.className = 'row';
+      d0.textContent = '내역: ' + groupSummaryText();
+      db.appendChild(d0);
+    }
     const d1 = document.createElement('div');
     d1.className = 'row';
     d1.textContent = '입금 금액: ' + total.toLocaleString() + '원 · 계좌: ' + CONFIG.bankAccount;
@@ -596,7 +825,6 @@
     d2.textContent = CONFIG.previewMode
       ? '미리보기 화면입니다. 실제 주문은 전송되지 않았습니다.'
       : (CONFIG.appsScriptUrl ? '주문 내역이 구글 시트에 자동 저장되었습니다.' : '※ 구글 시트 URL 연결 전 상태입니다. 아래 내역을 복사해 전달해 주세요.');
-    db.appendChild(s);
     db.appendChild(d1);
     db.appendChild(d2);
     db.classList.remove('hidden');
@@ -607,7 +835,10 @@
   }
 
   document.getElementById('bankText').textContent = CONFIG.bankAccount;
+  document.getElementById('groupName').addEventListener('input', updateSummary);
   renderSizes();
+  renderGroupRows();
+  setMode('personal');
   updateSummary();
 </script>
 </body>
