@@ -78,6 +78,11 @@
     display:block;width:100%;height:auto;
     border-radius:22px;
     box-shadow:0 30px 60px -34px rgba(29,29,31,.42),0 2px 10px -6px rgba(29,29,31,.12);
+      animation:  hero-float  6s  ease-in-out  infinite;
+  }
+  @keyframes  hero-float  {
+      0%,  100%  {transform:  translateY(0);  }
+      50%  {transform:  translateY(-12px);  }
   }
   .rule{height:1px;background:var(--najeon);opacity:.5}
 
@@ -284,7 +289,7 @@
   <p class="hero-sub">개당 15,000원 · 제작 약 4일</p>
 
   <figure class="hero-art">
-    <img src="beoseon.jpg" alt="택견 버선 실물 사진" width="900" height="1125" decoding="async">
+    <img src="beoseon-apple.jpg" alt="택견 버선 실물 사진" width="900" height="1125" decoding="async">
   </figure>
 </header>
 <div class="rule" aria-hidden="true"></div>
