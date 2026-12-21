@@ -72,17 +72,17 @@
   }
   .hero-art{
     position:relative;margin:clamp(26px,4.4vw,40px) auto 0;
-    width:min(340px,74%);
+    width:min(340px,74%);background:transparent;border:0;border-radius:0;box-shadow:none;
   }
   .hero-art img{
     display:block;width:100%;height:auto;
-    border-radius:22px;
-    box-shadow:0 30px 60px -34px rgba(29,29,31,.42),0 2px 10px -6px rgba(29,29,31,.12);
-      animation:  hero-float  6s  ease-in-out  infinite;
+    border:0;border-radius:0;background:transparent;
+    box-shadow:none;
+      animation:hero-float 5s ease-in-out infinite;will-change:transform;
   }
   @keyframes  hero-float  {
-      0%,  100%  {transform:  translateY(0);  }
-      50%  {transform:  translateY(-12px);  }
+      0%,  100%  {transform:  translateY(0) rotate(-.8deg);  }
+      50%  {transform:  translateY(-18px) rotate(.8deg);  }
   }
   .rule{height:1px;background:var(--najeon);opacity:.5}
 
